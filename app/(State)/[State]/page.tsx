@@ -37,6 +37,7 @@ async function getSubdomainData() {
 interface SubdomainPageProps {
   params: { State: string };
 }
+
 const stateName: Record<string, string> = {
   AL: "Alabama",
   AK: "Alaska",
@@ -155,10 +156,10 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
   const cityData: any = content;
   const abbrevations: any = State.split("-").pop();
 
-  // console.log(State)
   // Validate subdomain
   const subDomain = Object.keys(cityData);
   const validSubdomains = subDomain;
+
   if (!validSubdomains.includes(State)) {
     notFound();
   }
@@ -188,7 +189,7 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
           streetAddress: `${stateName[abbrevations.toUpperCase()]} ${ContactInfo.service}`,
           addressLocality: `${ContentData?.name}, ${abbrevations.toUpperCase()}`,
           addressRegion: stateName[abbrevations.toUpperCase()],
-          postalCode: ContentData?.zipCodes.split("|")[0] || "",
+          postalCode: ContentData?.zipCodes?.split("|")[0] || "",
           addressCountry: "US",
         },
         review: {
@@ -244,26 +245,37 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
       },
     ],
   };
-  
+  // console.log(ContentData.value);
   return (
     <div className="">
       <NavbarState />
       <section>
         {/* Add JSON-LD to your page */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        {ContentData.zipCodes && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+        )}
+
         {/* ... */}
       </section>
       <div className="mx-auto max-w-[2100px] overflow-hidden">
         <Banner
-          h1={`${ContentData.h1Banner?.split("[location]").join( ContentData?.name || ContactInfo.location)
-            ?.split("[phone]").join(ContactInfo.No)} ${ContentData.zipCodes && ContentData.zipCodes.split("|")[0]}`}
+          h1={`${ContentData.h1Banner
+            ?.split("[location]")
+            .join(ContentData?.name || ContactInfo.location)
+            ?.split("[phone]")
+            .join(
+              ContactInfo.No,
+            )}${ContentData.zipCodes ? ` ${ContentData.zipCodes.split("|")[0]}` : ""}`}
           image={ContentData.bannerImage}
           header={ContentData.bannerQuote}
-          p1={`${ContentData?.metaDescription?.split("[location]").join( ContentData?.name || ContactInfo.location)
-            ?.split("[phone]").join(ContactInfo.No)}.`}
+          p1={`${ContentData?.metaDescription
+            ?.split("[location]")
+            .join(ContentData?.name || ContactInfo.location)
+            ?.split("[phone]")
+            .join(ContactInfo.No)}.`}
         />
         {/* Section 1 */}
         {/* <p>{subDomain.map((item:any)=>(
@@ -276,7 +288,9 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
               width={1000}
               src={`${ContentData?.h2Image}`}
               className="h-full w-full  rounded-lg object-cover shadow-lg"
-              alt={ContentData?.h2Image.split("/").pop()?.split(".")[0] || "image"}
+              alt={
+                ContentData?.h2Image.split("/").pop()?.split(".")[0] || "image"
+              }
             />
           </div>
           <div className=" flex w-full flex-col gap-3 ">
@@ -381,8 +395,12 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
                 width={10000}
                 src={`${ContentData.h5Image}`}
                 className=" h-[16rem] w-full rounded-lg object-cover shadow-lg"
-                alt={ContentData.h5Image.split("/").pop()?.split(".")[0] || "image"}
-                title={ContentData.h5Image.split("/").pop()?.split(".")[0] || "image"}
+                alt={
+                  ContentData.h5Image.split("/").pop()?.split(".")[0] || "image"
+                }
+                title={
+                  ContentData.h5Image.split("/").pop()?.split(".")[0] || "image"
+                }
               />
             </div>
           </div>
@@ -397,7 +415,10 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
                 width={10000}
                 src={`${ContentData?.h6Image}`}
                 className=" h-[17rem] w-full rounded-lg object-cover  shadow-lg"
-                alt={ContentData?.h6Image.split("/").pop()?.split(".")[0] || "image"}
+                alt={
+                  ContentData?.h6Image.split("/").pop()?.split(".")[0] ||
+                  "image"
+                }
                 title={`${ContentData.h6Image.split("/").pop()?.split(".")[0] || "image"} ,${ContentData.name}`}
               />
             </div>
@@ -483,7 +504,7 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
         ) : null}
         {/* Season Section */}
         <ProcessWidget />
-        
+
         {/* Cta */}
         <div className="mt-14 md:mt-28">
           <HourCta />
@@ -505,7 +526,10 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
               <Image
                 src={`${ContentData?.h7Image}`}
                 className="h-[100%] w-full rounded-lg border object-cover shadow-lg "
-                alt={ContentData?.h7Image.split("/").pop()?.split(".")[0] || "image"}
+                alt={
+                  ContentData?.h7Image.split("/").pop()?.split(".")[0] ||
+                  "image"
+                }
                 width={1000}
                 height={500}
               />
@@ -552,7 +576,7 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
           </div>
         )}
         {/* Neighborhood */}
-   {ContentData?.neighbourhoods ? (
+        {ContentData?.neighbourhoods ? (
           <div className="">
             <div className="block border px-4 md:hidden">
               <ZipAndNeighAccordian
@@ -590,43 +614,48 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
             </div>
           </div>
         ) : null}
-      {/* Neighborhood */}
-      {/* Zip */}
-      {ContentData?.zipCodes ? (
-        <div className="">
-          <div className="block border px-4 md:hidden">
-            <ZipAndNeighAccordian
-              ques={` Zip Codes we serve in ${ContentData?.name}`}
-              ans={ContentData?.zipCodes?.split("|")}
-              slug={ContentData?.slug}
-            />
-          </div>
-          <div className="mt-28 hidden items-center justify-start md:mx-40 md:block  ">
-            <div className="text-center text-3xl font-bold">
-              <p className="text-main">
-                Zip&nbsp;Codes we serve in {ContentData?.name}
-              </p>
+        {/* Neighborhood */}
+        {/* Zip */}
+        {ContentData?.zipCodes ? (
+          <div className="">
+            <div className="block border px-4 md:hidden">
+              <ZipAndNeighAccordian
+                ques={` Zip Codes we serve in ${ContentData?.name}`}
+                ans={ContentData?.zipCodes?.split("|")}
+                slug={ContentData?.slug}
+              />
             </div>
-            <div className="mx-10 mt-4 flex h-fit w-auto flex-wrap justify-center gap-4">
-              {ContentData?.zipCodes?.split("|").map((item: any) => (
-                <div className="" key={item}>
-                  <Link
-                    target="_blank"
-                    href={`https://www.google.com/maps/search/?api=1&query=${item}, ${ContentData?.slug},`}
-                  >
-                    <p className="border bg-minor px-2 py-1 text-white duration-100 ease-in-out hover:text-main">
-                      {item}
-                    </p>
-                  </Link>
-                </div>
-              ))}
+            <div className="mt-28 hidden items-center justify-start md:mx-40 md:block  ">
+              <div className="text-center text-3xl font-bold">
+                <p className="text-main">
+                  Zip&nbsp;Codes we serve in {ContentData?.name}
+                </p>
+              </div>
+              <div className="mx-10 mt-4 flex h-fit w-auto flex-wrap justify-center gap-4">
+                {ContentData?.zipCodes?.split("|").map((item: any) => (
+                  <div className="" key={item}>
+                    <Link
+                      target="_blank"
+                      href={`https://www.google.com/maps/search/?api=1&query=${item}, ${ContentData?.slug},`}
+                    >
+                      <p className="border bg-minor px-2 py-1 text-white duration-100 ease-in-out hover:text-main">
+                        {item}
+                      </p>
+                    </Link>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      ) : null}
-      {/* Zip */}
+        ) : null}
+        {/* Zip */}
         {/* FAQ */}
-        {ContentData?.faq ? <Faq data={ContentData?.faq} value={`${ContentData.name}, ${abbrevations.toUpperCase()}`}/> : null}
+        {ContentData?.faq ? (
+          <Faq
+            data={ContentData?.faq}
+            value={`${ContentData.name}, ${abbrevations.toUpperCase()}`}
+          />
+        ) : null}
         {/* FAQ */}
         {/* CounterCta */}
         {/* CounterCta */}
@@ -675,4 +704,3 @@ export async function generateStaticParams() {
     State: locations.toString(),
   }));
 }
-
